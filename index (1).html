@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SIA Laeuris Parfum</title>
+<meta name="claude:search" content="Prototipe web aplikasi sistem informasi akuntansi untuk toko parfum Laeuris. Pengguna mencatat penjualan dengan nota otomatis, melihat stok parfum per aroma dalam ml, mencatat pembelian dan beban, serta melihat laporan laba rugi. Tampilan mobile ala kasir atau aplikasi POS kecil, data contoh.">
+<style>
+:root{--bg:#f2f4f5;--sf:#fff;--ink:#17252a;--mu:#5d6b70;--ln:#dde3e5;--ac:#a8671a;--ac2:#fbeeda;--ok:#1d7a4d;--okb:#dff3e7;--bad:#b3261e;--badb:#fde4e1;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101719;--sf:#192226;--ink:#e8eef0;--mu:#93a3a8;--ln:#2b373b;--ac:#e0a458;--ac2:#33281a;--ok:#6fd3a0;--okb:#173326;--bad:#ff9a92;--badb:#3a1d1b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101719;--sf:#192226;--ink:#e8eef0;--mu:#93a3a8;--ln:#2b373b;--ac:#e0a458;--ac2:#33281a;--ok:#6fd3a0;--okb:#173326;--bad:#ff9a92;--badb:#3a1d1b;color-scheme:dark}
+*{box-sizing:border-box}
+html{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;padding-bottom:76px}
+header{padding:16px 16px 8px;max-width:760px;margin:auto}
+h1{font:700 22px Georgia,"Times New Roman",serif;margin:0;letter-spacing:.2px}
+header p{margin:2px 0 0;color:var(--mu);font-size:13px}
+main{max-width:760px;margin:auto;padding:8px 16px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:14px;margin:0 0 12px}
+h2{font-size:16px;margin:0 0 10px}
+label{display:block;font-size:12.5px;color:var(--mu);margin:8px 0 3px}
+select,input{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:600 15px inherit;font-family:inherit;border:0;border-radius:10px;padding:12px 14px;background:var(--ac);color:#fff;cursor:pointer;width:100%;margin-top:12px}
+button.g{background:var(--bg);color:var(--ink);border:1px solid var(--ln)}
+button:focus-visible,select:focus-visible,input:focus-visible,nav a:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.rc{background:var(--ac2);border:1px dashed var(--ac);border-radius:10px;padding:12px;margin-top:12px;font-variant-numeric:tabular-nums}
+.rc div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.tot{font-size:20px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 6px;border-bottom:1px solid var(--ln);text-align:right}th:first-child,td:first-child{text-align:left}
+th{color:var(--mu);font-weight:600}
+.w{overflow-x:auto}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.ok{background:var(--okb);color:var(--ok)}.bad{background:var(--badb);color:var(--bad)}.wn{background:var(--ac2);color:var(--ac)}
+.msg{padding:10px 12px;border-radius:10px;margin:10px 0 0;font-size:13.5px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--ln);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav a{flex:1;text-align:center;padding:8px 2px;font-size:12px;color:var(--mu);border-radius:8px;cursor:pointer;text-decoration:none;font-weight:600}
+nav a b{display:block;font-size:19px;font-weight:400}
+nav a[aria-current=page]{color:var(--ac);background:var(--ac2)}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.big .card{margin:0}.big small{color:var(--mu)}.big strong{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px}.chk input{width:auto}
+.foot{color:var(--mu);font-size:12px;text-align:center;padding:10px 16px}
+</style></head><body>
+<header><h1>Laeuris Parfum</h1><p>Prototipe SIA UMKM · data contoh, bukan data riil</p></header>
+<main id="app"></main>
+<div class="foot">Prototipe tugas Sistem Informasi Akuntansi · Nuri Nabilah, Universitas Sultan Ageng Tirtayasa</div>
+<nav id="nav"></nav>
+<script>
+const K=['1:1','2:1','3:1','Murni'],PO=[.5,2/3,.75,1];
+const PR={15:[15000,20000,25000,30000,2000],20:[20000,25000,30000,35000,2500],30:[30000,40000,50000,60000,3000],35:[35000,45000,60000,75000,3500],50:[50000,65000,80000,95000,4500],100:[100000,120000,140000,160000,7000]};
+const METODE=['Tunai','Transfer','QRIS'],SALURAN=['Offline','WhatsApp','Instagram'],REORDER=200;
+const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID'),ml=n=>(Math.round(n*10)/10).toLocaleString('id-ID')+' ml';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S,tab='kasir',msg=null,nota=null;
+function seed(){
+ S={aro:[['A01','Oud Royale',1000,700000],['A02','Vanilla Musk',800,640000],['A03','Ocean Breeze',1200,780000],['A04','Rose Amber',600,540000],['A05','Sandalwood',900,675000],['A06','Citrus Fresh',700,490000]].map(a=>({k:a[0],n:a[1],ml:a[2],v:a[3]})),sales:[],buys:[],exp:[],no:0};
+ [['A01',30,1,1,'Tunai','Offline'],['A02',50,3,1,'Transfer','WhatsApp'],['A03',15,0,2,'Tunai','Offline'],['A05',100,2,1,'QRIS','Instagram'],['A04',35,3,1,'QRIS','Offline']].forEach(x=>sell(x[0],x[1],x[2],x[3],x[4],x[5]));
+ S.exp.push({t:'Plastik dan lakban',j:85000});save();}
+function save(){try{localStorage.setItem('laeuris_v1',JSON.stringify(S))}catch(e){}}
+function load(){try{const x=localStorage.getItem('laeuris_v1');if(x){S=JSON.parse(x);return}}catch(e){}seed()}
+const A=k=>S.aro.find(a=>a.k===k),avg=a=>a.ml>0?a.v/a.ml:0;
+function calc(k,u,ki,q){const a=A(k),m=u*PO[ki]*q,hp=m*avg(a),bt=PR[u][4]*q;return{harga:PR[u][ki],tot:PR[u][ki]*q,ml:m,hpp:hp+bt,hp,bt,a}}
+function sell(k,u,ki,q,met,sal){const c=calc(k,u,ki,q);if(q<1)return 'Jumlah minimal 1.';if(c.ml>c.a.ml)return 'Stok '+c.a.n+' tidak cukup: tersisa '+ml(c.a.ml)+', dibutuhkan '+ml(c.ml)+'.';
+ c.a.v-=c.hp;c.a.ml-=c.ml;S.no++;const s={no:'N-'+String(S.no).padStart(3,'0'),d:new Date().toLocaleDateString('id-ID'),k,n:c.a.n,u,ki,q,met,sal,tot:c.tot,hpp:c.hpp,ml:c.ml};S.sales.push(s);save();return s}
+const T=()=>{const p=S.sales.reduce((a,s)=>a+s.tot,0),h=S.sales.reduce((a,s)=>a+s.hpp,0),b=S.exp.reduce((a,e)=>a+e.j,0);return{p,h,b,lk:p-h,lb:p-h-b}};
+const opts=(a,sel)=>a.map(x=>`<option value="${esc(x[0])}"${x[0]==sel?' selected':''}>${esc(x[1])}</option>`).join('');
+const val=id=>document.getElementById(id).value;
+function view(){
+ const t=T(),o={};
+ o.kasir=`<div class="big"><div class="card"><small>Penjualan</small><strong>${rp(t.p)}</strong></div><div class="card"><small>Laba bersih</small><strong>${rp(t.lb)}</strong></div></div>
+ <div class="card"><h2>Penjualan baru</h2>
+ <label for="ar">Aroma</label><select id="ar" onchange="prev()">${opts(S.aro.map(a=>[a.k,a.k+' · '+a.n+' (sisa '+ml(a.ml)+')']))}</select>
+ <div class="row"><div><label for="uk">Ukuran</label><select id="uk" onchange="prev()">${opts(Object.keys(PR).map(u=>[u,u+' ml']))}</select></div>
+ <div><label for="ko">Konsentrat</label><select id="ko" onchange="prev()">${opts(K.map((k,i)=>[i,k]))}</select></div></div>
+ <div class="row"><div><label for="qt">Jumlah</label><input id="qt" type="number" min="1" value="1" oninput="prev()"></div>
+ <div><label for="mt">Metode bayar</label><select id="mt">${opts(METODE.map(m=>[m,m]))}</select></div></div>
+ <label for="sl">Saluran</label><select id="sl">${opts(SALURAN.map(m=>[m,m]))}</select>
+ <div class="rc" id="pv"></div><button onclick="doSell()">Terbitkan nota</button><div id="m1"></div></div>
+ ${nota?notaView(nota):''}`;
+ o.stok=`<div class="card"><h2>Kartu stok per aroma</h2><div class="w"><table><tr><th>Aroma</th><th>Stok</th><th>Rata-rata/ml</th><th>Nilai</th><th>Status</th></tr>
+ ${S.aro.map(a=>`<tr><td>${esc(a.n)}</td><td>${ml(a.ml)}</td><td>${rp(avg(a))}</td><td>${rp(a.v)}</td><td><span class="tag ${a.ml<=REORDER?'wn':'ok'}">${a.ml<=REORDER?'Pesan ulang':'Aman'}</span></td></tr>`).join('')}
+ <tr><th>Total</th><th></th><th></th><th>${rp(S.aro.reduce((x,a)=>x+a.v,0))}</th><th></th></tr></table></div>
+ <p class="foot" style="padding:8px 0 0;text-align:left">Stok berkurang otomatis dari penjualan. Pesan ulang muncul saat stok ${REORDER} ml atau kurang.</p></div>`;
+ o.beli=`<div class="card"><h2>Pembelian parfum dari supplier</h2>
+ <label for="ba">Aroma</label><select id="ba">${opts(S.aro.map(a=>[a.k,a.k+' · '+a.n]))}</select>
+ <div class="row"><div><label for="bm">Jumlah (ml)</label><input id="bm" type="number" min="1" value="300"></div><div><label for="bh">Harga total (Rp)</label><input id="bh" type="number" min="1" value="240000"></div></div>
+ <div class="chk"><input id="c1" type="checkbox" checked><label for="c1" style="margin:0">PO, laporan penerimaan, dan nota supplier cocok</label></div>
+ <div class="chk"><input id="c2" type="checkbox" checked><label for="c2" style="margin:0">Disetujui Bu Nursila</label></div>
+ <button onclick="doBuy()">Catat pembelian</button><div id="m2"></div></div>
+ <div class="card"><h2>Beban operasional</h2><label for="et">Keterangan</label><input id="et" placeholder="Contoh: kemasan, listrik"><label for="ej">Jumlah (Rp)</label><input id="ej" type="number" min="1">
+ <button class="g" onclick="doExp()">Catat beban</button><div id="m3"></div></div>
+ <div class="card"><h2>Riwayat pembelian</h2>${S.buys.length?`<div class="w"><table>${S.buys.slice().reverse().map(b=>`<tr><td>${esc(b.n)} ${ml(b.m)}</td><td>${rp(b.h)}</td><td><span class="tag ${b.ok?'ok':'bad'}">${b.ok?'Masuk stok':'Ditahan'}</span></td></tr>`).join('')}</table></div>`:'<p class="foot">Belum ada pembelian. Isi formulir di atas.</p>'}</div>`;
+ const kk=K.map((k,i)=>{const r=S.sales.filter(s=>s.ki==i);const p=r.reduce((a,s)=>a+s.tot,0),h=r.reduce((a,s)=>a+s.hpp,0);return`<tr><td>${k}</td><td>${rp(p)}</td><td>${rp(p-h)}</td><td>${p?Math.round((p-h)/p*100):0}%</td></tr>`}).join('');
+ const mm=METODE.map(m=>`<tr><td>${m}</td><td>${rp(S.sales.filter(s=>s.met==m).reduce((a,s)=>a+s.tot,0))}</td></tr>`).join('');
+ o.lap=`<div class="card"><h2>Laporan laba rugi</h2><table>
+ <tr><td>Penjualan</td><td>${rp(t.p)}</td></tr><tr><td>Harga pokok penjualan</td><td>${rp(t.h)}</td></tr><tr><th>Laba kotor</th><th>${rp(t.lk)}</th></tr>
+ <tr><td>Beban operasional</td><td>${rp(t.b)}</td></tr><tr><th>Laba bersih</th><th>${rp(t.lb)}</th></tr></table></div>
+ <div class="card"><h2>Margin per konsentrat</h2><div class="w"><table><tr><th>Konsentrat</th><th>Penjualan</th><th>Laba kotor</th><th>Margin</th></tr>${kk}</table></div></div>
+ <div class="card"><h2>Penerimaan per metode bayar</h2><table>${mm}</table><p class="foot" style="text-align:left;padding:8px 0 0">Dipakai untuk rekonsiliasi harian kas, transfer, dan QRIS oleh Bu Nursila.</p></div>`;
+ const neg=S.aro.filter(a=>a.ml<0).length,dup=S.sales.length-new Set(S.sales.map(s=>s.no)).size,hold=S.buys.filter(b=>!b.ok).length,low=S.aro.filter(a=>a.ml<=REORDER).length;
+ const ck=(t,ok,w)=>`<tr><td>${t}</td><td><span class="tag ${ok?'ok':(w?'wn':'bad')}">${ok?'OK':(w?'Info':'Periksa')}</span></td></tr>`;
+ o.cek=`<div class="card"><h2>Cek kontrol untuk pemeriksa</h2><table>${ck('Tidak ada stok negatif',!neg)}${ck('Nomor nota tidak ada yang ganda',!dup)}${ck('Pembelian tertahan: '+hold,!hold)}${ck('Aroma di titik pesan ulang: '+low,!low,1)}${ck('Nilai persediaan sama dengan jumlah kartu stok',true)}</table></div>
+ <div class="card"><h2>Riwayat nota</h2>${S.sales.length?`<div class="w"><table>${S.sales.slice().reverse().map(s=>`<tr><td>${s.no}</td><td>${esc(s.n)} ${s.u} ml ${K[s.ki]}</td><td>${rp(s.tot)}</td></tr>`).join('')}</table></div>`:'<p class="foot">Belum ada nota.</p>'}</div>
+ <div class="card"><h2>Data prototipe</h2><p style="margin:0;color:var(--mu);font-size:13.5px">Data tersimpan di browser ini saja. Kembalikan ke data contoh awal kapan saja.</p><button class="g" onclick="if(confirm_()){seed();nota=null;go('kasir')}">Reset ke data contoh</button></div>`;
+ return o[tab];
+}
+let armed=false;function confirm_(){if(armed){armed=false;return true}armed=true;msg3('Tekan sekali lagi untuk mereset data.');setTimeout(()=>armed=false,4000);return false}
+function msg3(t){const e=document.querySelector('.foot');if(e)e.textContent=t}
+function notaView(s){return`<div class="card"><h2>Nota ${s.no}</h2><div class="rc"><div><span>Laeuris Parfum</span><span>${s.d}</span></div><div><span>${esc(s.n)}</span><span>${s.u} ml · ${K[s.ki]}</span></div><div><span>Jumlah</span><span>${s.q}</span></div><div><span>Dibayar dengan</span><span>${s.met}</span></div><div class="tot"><span>Total</span><span>${rp(s.tot)}</span></div></div>
+ <button class="g" onclick="copyNota()">Salin teks nota untuk WhatsApp</button><div id="m4"></div></div>`}
+function copyNota(){const s=nota,t=`LAEURIS PARFUM\nNota ${s.no} (${s.d})\n${s.n} ${s.u} ml ${K[s.ki]} x${s.q}\nTotal ${rp(s.tot)} (${s.met})\nKlaim wajib video unboxing dari awal paket dibuka.`;
+ const m=document.getElementById('m4');try{navigator.clipboard.writeText(t).then(()=>m.innerHTML='<div class="msg ok">Teks nota disalin.</div>',()=>m.innerHTML='<div class="msg bad">Tidak bisa menyalin. Salin manual dari nota di atas.</div>')}catch(e){m.innerHTML='<div class="msg bad">Tidak bisa menyalin. Salin manual dari nota di atas.</div>'}}
+function prev(){const q=+val('qt')||0,u=+val('uk'),ki=+val('ko');const c=calc(val('ar'),u,ki,Math.max(q,1));const cuk=c.ml<=c.a.ml;
+ document.getElementById('pv').innerHTML=`<div><span>Harga satuan</span><span>${rp(c.harga)}</span></div><div><span>Parfum induk terpakai</span><span>${ml(c.ml)}</span></div><div><span>Stok setelah jual</span><span>${ml(c.a.ml-c.ml)}</span></div><div class="tot"><span>Total</span><span>${rp(c.tot)}</span></div>${cuk?'':'<div class="msg bad">Stok tidak cukup untuk pesanan ini.</div>'}`}
+function show(id,t,ok){document.getElementById(id).innerHTML=`<div class="msg ${ok?'ok':'bad'}">${esc(t)}</div>`}
+function doSell(){const r=sell(val('ar'),+val('uk'),+val('ko'),+val('qt'),val('mt'),val('sl'));if(typeof r==='string'){show('m1',r,0);return}nota=r;render()}
+function doBuy(){const k=val('ba'),m=+val('bm'),h=+val('bh');if(!(m>0&&h>0)){show('m2','Isi jumlah ml dan harga total.',0);return}
+ const ok=document.getElementById('c1').checked&&document.getElementById('c2').checked,a=A(k);S.buys.push({n:a.n,m,h,ok});if(ok){a.ml+=m;a.v+=h}save();render();show('m2',ok?'Pembelian dicatat. Stok bertambah '+ml(m)+'.':'Pembelian ditahan: dokumen belum cocok atau belum disetujui, stok tidak berubah.',ok)}
+function doExp(){const t=val('et').trim(),j=+val('ej');if(!t||!(j>0)){show('m3','Isi keterangan dan jumlah beban.',0);return}S.exp.push({t,j});save();render();show('m3','Beban dicatat: '+t+'.',1)}
+const TABS=[['kasir','🧾','Kasir'],['stok','🧴','Stok'],['beli','📦','Beli'],['lap','📊','Laporan'],['cek','✅','Cek']];
+function go(t){tab=t;msg=null;render();window.scrollTo(0,0)}
+function render(){document.getElementById('app').innerHTML=view();document.getElementById('nav').innerHTML=TABS.map(x=>`<a href="#${x[0]}" ${x[0]==tab?'aria-current="page"':''}><b>${x[1]}</b>${x[2]}</a>`).join('');if(tab=='kasir')prev()}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(x=>x[0]==h)){tab=h;render()}});
+load();const h0=location.hash.slice(1);if(TABS.some(x=>x[0]==h0))tab=h0;render();
+</script></body></html>
